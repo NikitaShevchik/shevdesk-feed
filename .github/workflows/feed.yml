@@ -8,6 +8,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Minsk
     steps:
       - uses: actions/checkout@v4
       - run: python3 build.py google.xml
