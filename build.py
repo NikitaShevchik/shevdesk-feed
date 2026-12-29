@@ -2,6 +2,8 @@ import datetime
 import html
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
@@ -10,10 +12,18 @@ SOURCE = "https://shevdesk.com/tstore/yml/d0fc956c4204a3746388cc2319214c2a.yml"
 SKIP = re.compile(r"ОУТЛЕТ|Б/У|предзаказ", re.I)
 
 
-def fetch(url):
+def fetch(url, attempts=4):
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=40) as response:
-        return response.read()
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=40) as response:
+                return response.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if attempt == attempts:
+                raise
+            delay = 5 * 2 ** attempt
+            print(f"attempt {attempt} failed: {error}, retrying in {delay} s", file=sys.stderr)
+            time.sleep(delay)
 
 
 def plain(text):
