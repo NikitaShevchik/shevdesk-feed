@@ -42,6 +42,8 @@ def main(target):
         if SKIP.search(title) or not pictures:
             continue
         price = float(get("price"))
+        old_price = float(get("oldprice") or 0)
+        is_sale = old_price > price
         count = get("count")
         fields = [
             ("g:id", offer.get("id")),
@@ -51,7 +53,8 @@ def main(target):
             ("g:image_link", pictures[0]),
             *[("g:additional_image_link", p) for p in pictures[1:10]],
             ("g:availability", "out_of_stock" if count == "0" else "in_stock"),
-            ("g:price", f"{price:.2f} BYN"),
+            ("g:price", f"{old_price if is_sale else price:.2f} BYN"),
+            *([("g:sale_price", f"{price:.2f} BYN")] if is_sale else []),
             ("g:brand", "Shev Desk"),
             ("g:condition", "new"),
             ("g:identifier_exists", "no"),
